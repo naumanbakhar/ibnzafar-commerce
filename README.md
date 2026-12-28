@@ -3,6 +3,34 @@
 
 This is a professionalized version of the supplied Ibn E Zafar e-commerce source export. It preserves the original Django models, migrations, REST API, React routes, and marketplace architecture while improving the storefront, operations dashboard, configuration, and critical order/permission flows.
 
+## Visual showcase
+
+![Ibn E Zafar marketplace promotional illustration showing desktop and mobile concept previews](docs/images/ibnzafar-showcase.png)
+
+*Promotional concept illustration; not a live website screenshot.*
+
+### Storefront product photography
+
+![Ibn E Zafar marketplace hero photography](backend/demo_assets/hero.png)
+
+| Electronics | Fashion | Beauty |
+|---|---|---|
+| ![Studio wireless headphones](backend/demo_assets/headphones.png) | ![Structured handbag](backend/demo_assets/bag.png) | ![Botanical facial serum](backend/demo_assets/serum.png) |
+
+*Original project demo imagery. These are illustrative products, not evidence of live inventory or actual sales.*
+
+### Website screenshots
+
+The project includes a [screenshot capture script](docs/capture_screenshots.py) for genuine desktop and mobile storefront captures. After starting the local demo store (see Quick start), open a second terminal in the project root with the same virtual environment activated:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python docs/capture_screenshots.py
+```
+
+The script saves JPEG previews of the home page, catalog, a product detail, shopping cart, assistant interface (if enabled), and mobile home page to `docs/screenshots/`. It does not submit orders, payments, or AI requests. Screenshots have not yet been captured here because Chromium is unavailable in the current environment.
+
 ## Quick start (no hosting fees)
 Requirements: Python 3.11+ and pip. Node.js 20+ is only needed when editing/rebuilding the frontend. The compiled React storefront is already included.
 
