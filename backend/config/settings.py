@@ -5,9 +5,9 @@ from decouple import config
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = config('DEBUG', default=True, cast=bool)
-SECRET_KEY = config('SECRET_KEY', default='local-development-only-change-this-secret-key-ibnzafar')
-if not DEBUG and SECRET_KEY.startswith('local-development'):
-    raise RuntimeError('Set SECRET_KEY before production use.')
+SECRET_KEY = config('SECRET_KEY', default='').strip()
+if not SECRET_KEY or SECRET_KEY.startswith('local-development'):
+    raise RuntimeError('Set a unique SECRET_KEY in your environment or backend/.env. For local setup, run python backend/init_local_env.py from the repository root.')
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
 INSTALLED_APPS = [

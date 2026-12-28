@@ -40,6 +40,7 @@ From the extracted `Ibnzafar-Commerce` folder:
 python -m venv .venv
 source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
+python backend/init_local_env.py
 cd backend
 python manage.py migrate
 python manage.py seed_demo
@@ -47,6 +48,8 @@ python manage.py seed_assistant
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+The initialization script creates a private, ignored \x60backend/.env\x60 with a fresh random Django secret if the file does not exist. It never prints or overwrites a key. If you already have an .env file, ensure its SECRET_KEY is a unique private value; replace any old local-development placeholder. In production, inject SECRET_KEY from your hosting provider’s secret settings, not the source code.
 
 - Storefront: http://127.0.0.1:8000/
 - Django control center: http://127.0.0.1:8000/admin/

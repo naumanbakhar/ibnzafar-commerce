@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
+python backend/init_local_env.py
 cd backend
 python manage.py migrate
 python manage.py seed_demo
