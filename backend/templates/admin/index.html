@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}{% load i18n %}
+{% block content %}
+<div class="ops-intro"><div><p class="ops-kicker">STORE CONTROL CENTER</p><h1>{{ commerce_name }}</h1><p>Manage your catalog, marketplace, fulfillment, and customer experience.</p></div><a class="ops-button" href="/" target="_blank" rel="noopener">Open storefront ↗</a></div>
+<div class="ops-metrics">{% for card in commerce_cards %}<a href="{{ card.url }}" class="ops-card"><span>{{ card.label }}</span><strong>{{ card.value }}</strong><small>Manage →</small></a>{% endfor %}</div>
+{% if recent_orders %}<section class="ops-recent"><h2>Recent orders</h2><table><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody>{% for order in recent_orders %}<tr><td><a href="{% url 'admin:orders_order_change' order.pk %}">{{ order.order_number }}</a></td><td>{{ order.user.username }}</td><td>{{ order.get_status_display }}</td><td>Rs {{ order.total }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+<h2 class="ops-heading">Manage your business</h2>
+<div id="content-main">{% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}</div>
+{% endblock %}
+{% block sidebar %}{% endblock %}

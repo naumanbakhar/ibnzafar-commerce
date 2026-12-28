@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}{% load static %}
+{% block title %}{{ title }} | Commerce operations{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin-commerce.css' %}">{% endblock %}
+{% block branding %}<a class="commerce-brand" href="{% url 'admin:index' %}"><span class="commerce-mark">IZ</span><span>Ibn E Zafar <small>COMMERCE OPERATIONS</small></span></a>{% endblock %}

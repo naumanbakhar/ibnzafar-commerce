@@ -1,0 +1,39 @@
+from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
+from products.sitemaps import ProductSitemap, CategorySitemap, StaticPagesSitemap
+from products.seo_views import robots_txt
+
+sitemaps = {
+    'products': ProductSitemap,
+    'categories': CategorySitemap,
+    'static': StaticPagesSitemap,
+}
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+
+from . import admin_dashboard
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/auth/', include('accounts.urls')),
+    path('api/', include('products.urls')),
+    path('api/chatbot/', include('chatbot.urls')),
+    path('api/', include('orders.urls')),
+# SEO
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
+    path('robots.txt', robots_txt, name='robots'),
+
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Dashboard customization and storefront SPA served by Django after the build.
+from django.http import HttpResponse, HttpResponseNotFound
+from django.urls import re_path
+def storefront(request):
+    index = settings.BASE_DIR / 'static' / 'spa' / 'index.html'
+    if not index.exists():
+        return HttpResponse('Storefront build not found. Run npm install && npm run build in frontend.', status=503)
+    return HttpResponse(index.read_text(encoding='utf-8'), content_type='text/html')
+urlpatterns += [re_path(r'^(?!api/|admin/|static/|media/).*$' , storefront)]

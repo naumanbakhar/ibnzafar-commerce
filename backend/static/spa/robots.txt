@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+# Disallow admin and auth-only pages
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /cart
+Disallow: /checkout
+Disallow: /buyer/
+Disallow: /seller/
+
+# Allow product and category pages
+Allow: /product/
+Allow: /category/
+Allow: /categories
+Allow: /products
+
+Sitemap: https://ibnezafar.com/sitemap.xml
