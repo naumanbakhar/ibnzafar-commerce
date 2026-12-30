@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
-from django.db.models import Q, Sum
+from django.db.models import Q, Sum, Avg
 from django.utils import timezone
 
 from .models import Category, Brand, Product, Banner, NavbarItem, ProductPlacement
@@ -123,7 +123,7 @@ class ProductPlacementViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ProductPlacementSerializer
 
     def get_queryset(self):
-        qs = ProductPlacement.objects.filter(is_active=True).select_related('product', 'product__category')
+        qs = ProductPlacement.objects.filter(is_active=True, product__is_active=True, product__category__is_active=True).select_related('product', 'product__category')
         page = self.request.query_params.get('page')
         section = self.request.query_params.get('section')
         if page:
@@ -168,13 +168,15 @@ def search_products(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def store_stats(request):
-    total_sold = Product.objects.aggregate(total=Sum('sold_count'))['total'] or 0
+    from orders.models import Order
+    active = Product.objects.filter(is_active=True, category__is_active=True)
+    total_sold = active.aggregate(total=Sum('sold_count'))['total'] or 0
     return Response({
         'products': Product.objects.filter(is_active=True, category__is_active=True).count(),
         'categories': Category.objects.filter(is_active=True).count(),
         'brands': Brand.objects.count(),
-        'customers': 50000 + int(total_sold),
-        'rating': 4.8,
+        'customers': Order.objects.values('user').distinct().count(),
+        'rating': float(active.filter(review_count__gt=0).aggregate(value=Avg('rating'))['value'] or 0),
         'sold': total_sold,
     })
 

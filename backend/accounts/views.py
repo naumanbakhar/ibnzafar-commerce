@@ -1,4 +1,10 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, serializers
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from django.contrib.auth import authenticate, login, logout
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from django.views.decorators.cache import never_cache
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
@@ -24,11 +30,15 @@ def api_health(request):
 
 
 class RegisterView(generics.CreateAPIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
 
 class NewsletterSubscribeView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "public_write"
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -40,6 +50,8 @@ class NewsletterSubscribeView(APIView):
 
 
 class ContactMessageView(generics.CreateAPIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "public_write"
     queryset = []
     serializer_class = ContactMessageSerializer
     permission_classes = [AllowAny]
@@ -48,6 +60,7 @@ class ContactMessageView(generics.CreateAPIView):
 # ═══════════════════════════════════════════════════════════
 # AUTH-REQUIRED endpoints
 # ═══════════════════════════════════════════════════════════
+@method_decorator(never_cache, name='dispatch')
 class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
@@ -118,3 +131,60 @@ def seller_stats(request):
         'total_items_sold': my_items.aggregate(s=Sum('quantity'))['s'] or 0,
         'total_revenue': float(revenue),
     })
+
+
+class LoginThrottleView(TokenObtainPairView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+
+class RefreshThrottleView(TokenRefreshView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+
+@method_decorator(never_cache, name='dispatch')
+@method_decorator(ensure_csrf_cookie, name='dispatch')
+class BrowserCSRFView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({'ready': True})
+
+
+class BrowserLoginSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=4096)
+    remember = serializers.BooleanField(default=False)
+
+
+@method_decorator(csrf_protect, name='dispatch')
+@method_decorator(never_cache, name='dispatch')
+class BrowserLoginView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+    def post(self, request):
+        serializer = BrowserLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        user = authenticate(request=request._request, email=data['email'], password=data['password'])
+        if user is None:
+            return Response({'detail': 'Invalid email or password.'}, status=401)
+        login(request._request, user)
+        request.session.set_expiry(12 * 60 * 60 if data['remember'] else 0)
+        return Response(UserSerializer(user).data)
+
+
+@method_decorator(csrf_protect, name='dispatch')
+@method_decorator(never_cache, name='dispatch')
+class BrowserLogoutView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        logout(request._request)
+        return Response(status=204)

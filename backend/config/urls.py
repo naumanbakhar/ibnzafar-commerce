@@ -35,5 +35,13 @@ def storefront(request):
     index = settings.BASE_DIR / 'static' / 'spa' / 'index.html'
     if not index.exists():
         return HttpResponse('Storefront build not found. Run npm install && npm run build in frontend.', status=503)
-    return HttpResponse(index.read_text(encoding='utf-8'), content_type='text/html')
+    response = HttpResponse(index.read_text(encoding='utf-8'), content_type='text/html')
+    response['Cache-Control'] = 'no-cache'
+    response['Content-Security-Policy'] = (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: https:; font-src 'self'; connect-src 'self'; "
+        "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    )
+    response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=(), payment=()'
+    return response
 urlpatterns += [re_path(r'^(?!api/|admin/|static/|media/).*$' , storefront)]

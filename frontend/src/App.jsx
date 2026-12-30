@@ -1,7 +1,8 @@
 import {useEffect} from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import AIChatbot from './components/AIChatbot'
 import Navbar from './components/Navbar'
+import Loader from './components/Loader'
 import Footer from './components/Footer'
 import Support from './pages/Support'
 import {useStoreSettings} from './store/StoreProvider'
@@ -26,14 +27,18 @@ import SellerOrders from './pages/SellerOrders'
 import { useAuth } from './store/authStore'
 
 function RequireAuth({ children }) {
-  const { isAuthenticated } = useAuth()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
+  const { isAuthenticated, authReady } = useAuth()
+  const location = useLocation()
+  if (!authReady) return <Loader text="Checking your account…" />
+  if (!isAuthenticated) return <Navigate to="/login" state={{from: location.pathname}} replace />
   return children
 }
 
 function RequireSeller({ children }) {
-  const { isAuthenticated, isSeller } = useAuth()
-  if (!isAuthenticated) return <Navigate to="/login" replace />
+  const { isAuthenticated, isSeller, authReady } = useAuth()
+  const location = useLocation()
+  if (!authReady) return <Loader text="Checking your account…" />
+  if (!isAuthenticated) return <Navigate to="/login" state={{from: location.pathname}} replace />
   if (!isSeller) return <Navigate to="/become-seller" replace />
   return children
 }
@@ -42,20 +47,21 @@ export default function App() {
   const settings=useStoreSettings()
   useEffect(()=>{useAuth.getState().refreshProfile()},[])
   return (
-    <div className="min-h-screen flex flex-col bg-cream-100 w-full max-w-[100vw] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-cream-100 w-full">
       <Routes>
         {/* PUBLIC PAGES — Navbar + Footer */}
         <Route path="/*" element={
           <>
+            <a className="skip-link" href="#main-content">Skip to content</a>
             <Navbar />
-            <main className="flex-1 w-full">
+            <main id="main-content" className="flex-1 w-full">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 {["/contact","/shipping","/returns","/faq"].map(path=><Route key={path} path={path} element={<Support/>}/>)}
                 <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
                 <Route path="/orders" element={<RequireAuth><MyOrders /></RequireAuth>} />
                 <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
                 <Route path="/products" element={<Products />} />

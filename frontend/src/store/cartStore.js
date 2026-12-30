@@ -7,30 +7,30 @@ export const useCart = create(
       items: [],
 
       addItem: (product, qty = 1) => {
-        const items = [...get().items]
-        const existing = items.find((i) => i.id === product.id)
+        const cap = Math.min(100, Number(product.stock || 0))
+        qty = Math.min(cap, Math.max(0, Math.floor(Number(qty) || 0)))
+        if (!qty) return
+        const items = get().items
+        const existing = items.find(i => i.id === product.id)
         if (existing) {
-          existing.quantity += qty
+          set({items: items.map(i=>i.id===product.id ? {...i, quantity:Math.min(cap, i.quantity+qty), stock:cap} : i)})
         } else {
-          items.push({
-            id: product.id,
-            name: product.name,
-            slug: product.slug,
-            price: parseFloat(product.discount_price || product.price),
-            image: product.image,
-            category: product.category_name,
-            quantity: qty,
-          })
+          set({items: [...items, {
+            id:product.id, name:product.name, slug:product.slug,
+            price:Number(product.discount_price ?? product.price),
+            image:product.image_url || product.image, category:product.category_name,
+            quantity:qty, stock:cap,
+          }]})
         }
-        set({ items })
       },
 
       removeItem: (id) => set({ items: get().items.filter((i) => i.id !== id) }),
 
       updateQty: (id, qty) => {
-        if (qty < 1) return
+        qty = Math.floor(Number(qty))
+        if (!Number.isFinite(qty) || qty < 1) return
         set({
-          items: get().items.map((i) => (i.id === id ? { ...i, quantity: qty } : i)),
+          items: get().items.map((i) => (i.id === id ? { ...i, quantity: Math.min(qty, i.stock ?? 100, 100) } : i)),
         })
       },
 

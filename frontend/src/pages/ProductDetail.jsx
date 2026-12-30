@@ -36,8 +36,8 @@ export default function ProductDetail() {
   }
 
   const price = parseFloat(product.price)
-  const discount = product.discount_price ? parseFloat(product.discount_price) : null
-  const final = discount || price
+  const discount = product.discount_price != null && product.discount_price !== "" ? parseFloat(product.discount_price) : null
+  const final = discount ?? price
   const inStock = product.stock > 0
   const imageUrl = product.image_url || product.image
 
@@ -70,7 +70,7 @@ export default function ProductDetail() {
         ]}
       />
 
-      <div className="max-w-[1440px] mx-auto px-4 py-6 md:py-10">
+      <div className="market-shell market-page">
         {/* Breadcrumb */}
         <nav className="text-xs md:text-sm text-ink-500 mb-6 flex flex-wrap gap-1 items-center">
           <Link to="/" className="hover:text-brand-600">Home</Link>
@@ -114,7 +114,7 @@ export default function ProductDetail() {
               <span className="text-2xl md:text-3xl font-bold text-brand-700">
                 Rs {final.toLocaleString()}
               </span>
-              {discount && (
+              {discount !== null && (
                 <>
                   <span className="text-base text-ink-400 line-through">
                     Rs {price.toLocaleString()}

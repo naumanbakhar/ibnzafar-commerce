@@ -31,9 +31,9 @@ export default function DashboardLayout({ type = 'buyer' }) {
 
   const links = type === 'seller' ? sellerLinks : buyerLinks
 
-  const handleLogout = () => {
-    logout()
-    navigate('/')
+  const [logoutError, setLogoutError] = useState('')
+  const handleLogout = async () => {
+    try {await logout(); navigate('/')} catch {setLogoutError('Could not sign out. Please try again.')}
   }
 
   const Sidebar = ({ mobile = false }) => (
@@ -91,6 +91,7 @@ export default function DashboardLayout({ type = 'buyer' }) {
               <span>Buyer Dashboard</span>
             </Link>
           )}
+          {logoutError && <p role="alert" className="text-red-300 text-xs p-2">{logoutError}</p>}
           <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs sm:text-sm text-red-400 hover:bg-red-900/20 transition">
             <span className="text-base sm:text-lg">🚪</span>
             <span>Logout</span>

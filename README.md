@@ -3,6 +3,22 @@
 
 This is a professionalized version of the supplied Ibn E Zafar e-commerce source export. It preserves the original Django models, migrations, REST API, React routes, and marketplace architecture while improving the storefront, operations dashboard, configuration, and critical order/permission flows.
 
+## Storefront update — December 2026
+
+- Unified forest-green / neutral design, responsive navigation and search, category image tiles, product cards, paginated search results, shopping bag and checkout summary.
+- Existing CMS settings, product data, admin control, buyer and seller routes, manual payments and assistant are preserved.
+- Browser authentication now uses a same-origin, HttpOnly Django session cookie and CSRF protection. Existing browser JWT sessions are cleared on first visit; customers must sign in again.
+- Native/mobile clients may continue using `/api/auth/login/` and `/api/auth/refresh/`. Access-token lifetime is now 30 minutes, so mobile clients should refresh expired access tokens.
+
+## Security and production checklist
+
+- Production defaults to DEBUG=False. Configure a strong secret (50+ characters), explicit allowed hosts and exact trusted HTTPS origins before launch. Generate local settings through `python backend/init_local_env.py`.
+- Cookies are Secure in production, HttpOnly for the session, and SameSite=Lax. The browser sign-in/out flow and authenticated session mutations require CSRF.
+- REST permissions are deny-by-default; public catalog routes are explicitly allowed. Sensitive API responses use no-store caching. Login, registration, refresh and contact/newsletter requests are throttled.
+- The storefront sends a Content-Security-Policy restricting scripts and connections to its own origin, denies framing and disables unused browser permissions; external fonts have been removed. Secure external CMS links are validated.
+- Verify storage and reverse-proxy limits (including upload size), TLS redirects, log redaction, secret rotation, administrator MFA and a shared production cache or edge rate limit for multi-worker abuse protection. Enable TRUST_HTTPS_PROXY only behind a trusted proxy that sanitizes forwarded headers.
+- Django security checks pass except the optional HSTS preload warning; preload is deliberately not enabled until the domain and all its subdomains are confirmed HTTPS-ready. Do not treat this work as a security certification or a comprehensive production penetration test.
+
 ## Visual showcase
 
 ![Ibn E Zafar marketplace promotional illustration showing desktop and mobile concept previews](docs/images/ibnzafar-showcase.png)
@@ -19,7 +35,12 @@ This is a professionalized version of the supplied Ibn E Zafar e-commerce source
 
 *Original project demo imagery. These are illustrative products, not evidence of live inventory or actual sales.*
 
-### Website screenshots
+### Website screenshots (local demo)
+
+[View the desktop storefront](docs/screenshots/marketplace-desktop.jpg) · [View the mobile storefront](docs/screenshots/marketplace-mobile.jpg)
+
+![Actual desktop screenshot of the redesigned storefront using the demo catalog](docs/screenshots/marketplace-desktop.jpg)
+
 
 The project includes a [screenshot capture script](docs/capture_screenshots.py) for genuine desktop and mobile storefront captures. After starting the local demo store (see Quick start), open a second terminal in the project root with the same virtual environment activated:
 
@@ -29,10 +50,10 @@ python -m playwright install chromium
 python docs/capture_screenshots.py
 ```
 
-The script saves JPEG previews of the home page, catalog, a product detail, shopping cart, assistant interface (if enabled), and mobile home page to `docs/screenshots/`. It does not submit orders, payments, or AI requests. Screenshots have not yet been captured here because Chromium is unavailable in the current environment.
+The script saves JPEG previews of the home page, catalog, a product detail, shopping cart, assistant interface (if enabled), and mobile home page to `docs/screenshots/`. It does not submit orders, payments, or AI requests. The responsive redesign was smoke-tested using Chromium at desktop and 360, 390, 768 and 1024 pixel widths with the local demo catalog. Actual sign-in, cookie handling, sign-out and checkout layout were also verified in the browser. All 49 Django tests pass and the npm dependency audit reported zero known vulnerabilities at the time of the update.
 
 ## Quick start (no hosting fees)
-Requirements: Python 3.11+ and pip. Node.js 20+ is only needed when editing/rebuilding the frontend. The compiled React storefront is already included.
+Requirements: Python 3.11+ and pip. Node.js 20+ is only needed when editing/rebuilding the frontend. The compiled React storefront is included. Build from source using Node.js 20+ and npm ci when making further changes.
 
 From the extracted `Ibnzafar-Commerce` folder:
 
@@ -49,7 +70,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The initialization script creates a private, ignored \x60backend/.env\x60 with a fresh random Django secret if the file does not exist. It never prints or overwrites a key. If you already have an .env file, ensure its SECRET_KEY is a unique private value; replace any old local-development placeholder. In production, inject SECRET_KEY from your hosting provider’s secret settings, not the source code.
+The initialization script creates a private, ignored `backend/.env` with a fresh random Django secret if the file does not exist. It never prints or overwrites a key. If you already have an .env file, ensure its SECRET_KEY is a unique private value; replace any old local-development placeholder. In production, inject SECRET_KEY from your hosting provider’s secret settings, not the source code.
 
 - Storefront: http://127.0.0.1:8000/
 - Django control center: http://127.0.0.1:8000/admin/
@@ -122,7 +143,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test orders chatbot
 ```
-The automated tests cover JWT login, catalog/settings, server-calculated order price, stock and duplicate quantities, unavailable products/methods, order privacy and immutability, profile privilege escalation, seller applications and scoped orders, admin dashboard, manual verification, listing approval and anonymous checkout. The frontend production build and database migrations were executed successfully. Full browser-device QA and live payment/courier integration are not included.
+The automated tests cover JWT login, catalog/settings, server-calculated order price, stock and duplicate quantities, unavailable products/methods, order privacy and immutability, profile privilege escalation, seller applications and scoped orders, admin dashboard, manual verification, listing approval and anonymous checkout. The frontend production build and database migrations were executed successfully. The responsive browser smoke test covered navigation, search, product detail and cart at common viewport widths. Real-device testing, live payment/courier integration and an independent penetration test are not included.
 
 ## Structure
 ```

@@ -39,8 +39,8 @@ export default function CategoryPage() {
 
   // Re-sort products client-side when sort changes
   const sortedProducts = [...products].sort((a, b) => {
-    const aVal = parseFloat(a.discount_price || a.price)
-    const bVal = parseFloat(b.discount_price || b.price)
+    const aVal = parseFloat(a.discount_price ?? a.price)
+    const bVal = parseFloat(b.discount_price ?? b.price)
     switch (sort) {
       case 'price': return aVal - bVal
       case '-price': return bVal - aVal
@@ -93,7 +93,7 @@ export default function CategoryPage() {
         { name: category.name, url: `/category/${category.slug}` },
       ] : null}
     />
-    <div className="max-w-[1440px] mx-auto px-4 py-6 md:py-10">
+    <div className="market-shell market-page">
       {/* Breadcrumb */}
       <nav className="text-xs md:text-sm text-ink-500 mb-4 md:mb-6 flex items-center flex-wrap gap-1">
         <Link to="/" className="hover:text-brand-700 transition">Home</Link>
@@ -150,39 +150,12 @@ export default function CategoryPage() {
           </div>
           <h3 className="text-lg font-serif font-semibold text-ink-800 mb-2">No products in this category</h3>
           <p className="text-ink-500 text-sm mb-2 max-w-md mx-auto">
-            This category is currently empty. Add products via the admin panel — they'll appear here automatically.
+            This category is currently empty. Check back for new products.
           </p>
-          <p className="text-xs text-brand-500 mb-6">
-            💡 <strong>Tip:</strong> Make sure the product's category is set to <strong>"{category?.name}"</strong> and <strong>"Is active"</strong> is checked.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <a href="/admin/products/product/add/" target="_blank" rel="noreferrer"
-              className="btn-gold text-white px-6 py-2 rounded-full text-sm font-semibold">
-              Add Product in Admin
-            </a>
-            <a href="/admin/products/product/" target="_blank" rel="noreferrer"
-              className="border-2 border-brand-700 text-brand-800 px-6 py-2 rounded-full text-sm font-semibold hover:bg-brand-700 hover:text-white transition">
-              Manage Products
-            </a>
-          </div>
-
-          {/* Other categories */}
-          {allCategories.length > 0 && (
-            <div className="mt-10 pt-6 border-t border-brand-100">
-              <p className="text-sm text-ink-500 mb-3">Browse other categories:</p>
-              <div className="flex flex-wrap gap-2 justify-center">
-                {allCategories.filter(c => c.slug !== slug).map(c => (
-                  <Link key={c.id} to={`/category/${c.slug}`}
-                    className="px-4 py-2 bg-cream-100 hover:bg-brand-100 text-ink-700 rounded-full text-sm font-medium transition">
-                    {c.name} ({c.product_count})
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+          <Link to="/products" className="hero-primary mt-4">Browse all products</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+        <div className="market-product-grid">
           {sortedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       )}

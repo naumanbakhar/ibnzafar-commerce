@@ -55,9 +55,8 @@ export default function Checkout() {
       
       navigate('/orders')
     } catch (err) {
-      console.error('Order Error:', err.response?.data)
-      if (err.response?.status === 401) {
-        setError('Authentication Failed: Please Log Out and Log In again.')
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        setError('Your session has expired or the request was rejected. Please sign in and try again.')
       } else if (err.response?.data?.detail) {
         setError(err.response.data.detail)
       } else if (err.response?.data) {
@@ -71,8 +70,8 @@ export default function Checkout() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="text-2xl font-bold mb-6">Checkout</h1>
+    <div className="market-shell market-page">
+      <div className="market-page-heading"><div><h1>Checkout</h1><p>Delivery details and payment method</p></div></div>
 
       {error && (
         <div className="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded text-red-700 font-bold">
@@ -80,15 +79,16 @@ export default function Checkout() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white p-6 rounded-xl border shadow-sm space-y-4">
+      <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-6 items-start">
+        <div className="lg:col-span-2 space-y-5">
+        <div className="bg-white p-5 md:p-7 rounded-2xl border border-brand-100 space-y-4">
           <h2 className="text-lg font-bold">Delivery Info</h2>
-          <input type="text" value={form.full_name} onChange={e => setForm({...form, full_name: e.target.value})} required className="w-full border p-2 rounded" placeholder="Full Name" />
-          <input type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} required className="w-full border p-2 rounded" placeholder="Phone Number" />
-          <textarea value={form.address} onChange={e => setForm({...form, address: e.target.value})} required className="w-full border p-2 rounded" placeholder="Full Address" rows="2" />
+          <input type="text" value={form.full_name} onChange={e => setForm({...form, full_name: e.target.value})} required className="w-full border p-2 rounded" placeholder="Full name" aria-label="Full name" autoComplete="name" />
+          <input type="tel" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} required className="w-full border p-2 rounded" placeholder="Phone number" aria-label="Phone number" autoComplete="tel" />
+          <textarea value={form.address} onChange={e => setForm({...form, address: e.target.value})} required className="w-full border p-2 rounded" placeholder="Full shipping address" aria-label="Full shipping address" autoComplete="street-address" rows="2" />
         </div>
 
-        <div className="bg-white p-6 rounded-xl border shadow-sm space-y-4">
+        <div className="bg-white p-5 md:p-7 rounded-2xl border border-brand-100 space-y-4">
           <h2 className="text-lg font-bold">Payment Method</h2>
           <select value={form.payment_method} onChange={e => setForm({...form, payment_method: e.target.value})} className="w-full border p-2 rounded">
             {paymentOptions.map(([id,name])=><option key={id} value={id}>{name}</option>)}
@@ -103,10 +103,21 @@ export default function Checkout() {
           )}
         </div>
 
+        </div>
+        <aside className="bg-white p-5 md:p-7 rounded-2xl border border-brand-100 space-y-4 lg:sticky lg:top-40">
+          <h2 className="text-lg font-bold">Order summary</h2>
+          {items.map(i=><div key={i.id} className="flex justify-between gap-3 text-sm"><span>{i.name} × {i.quantity}</span><strong className="whitespace-nowrap">Rs {money(i.price*i.quantity)}</strong></div>)}
+          <div className="border-t border-brand-100 pt-4 space-y-2 text-sm">
+            <p className="flex justify-between"><span>Subtotal</span><strong>Rs {money(total)}</strong></p>
+            <p className="flex justify-between"><span>Shipping</span><strong>{shipping===0?'Free':'Rs '+money(shipping)}</strong></p>
+            <p className="flex items-center justify-between border-t border-brand-100 pt-3 mt-3 text-lg"><strong>Total</strong><strong>Rs {money(total+shipping)}</strong></p>
+          </div>
+          <p className="text-xs text-ink-500">Final prices and availability are verified by the server before the order is placed.</p>
         {!paymentOptions.length && <p role="status">Checkout is temporarily unavailable.</p>}
-        <button type="submit" disabled={loading || !paymentOptions.length} className="w-full bg-black text-white font-bold py-3 rounded hover:bg-gray-800 disabled:opacity-50">
+        <button type="submit" disabled={loading || !paymentOptions.length} className="w-full hero-primary disabled:opacity-50">
           {loading ? 'Processing...' : `Place Order • Rs ${money(total + shipping)}`}
         </button>
+        </aside>
       </form>
     </div>
   )

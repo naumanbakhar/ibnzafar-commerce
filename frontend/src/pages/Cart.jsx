@@ -1,4 +1,4 @@
-import {useStoreSettings} from '../store/StoreProvider'
+import {useStoreSettings,money} from '../store/StoreProvider'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart, cartTotal } from '../store/cartStore'
 import { useAuth } from '../store/authStore'
@@ -34,9 +34,9 @@ export default function Cart() {
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 py-6 md:py-10">
+    <div className="market-shell market-page">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-ink-900">Shopping Cart</h1>
+        <h1 className="text-2xl md:text-3xl font-serif font-bold text-ink-900">Shopping bag</h1>
         <button onClick={clear} className="text-sm text-red-600 hover:text-red-700 font-medium">Clear all</button>
       </div>
 
@@ -62,11 +62,11 @@ export default function Cart() {
                 <div className="text-sm md:text-base font-bold text-brand-700 mt-1">Rs {item.price.toLocaleString()}</div>
                 <div className="flex items-center justify-between mt-2 md:mt-3">
                   <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-                    <button onClick={() => updateQty(item.id, item.quantity - 1)} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center hover:bg-cream-200 text-ink-600">−</button>
+                    <button aria-label={"Decrease quantity of "+item.name} disabled={item.quantity<=1} onClick={() => updateQty(item.id, item.quantity - 1)} className="w-10 h-11 flex items-center justify-center hover:bg-cream-200 text-ink-600">−</button>
                     <span className="w-8 md:w-10 text-center text-sm font-semibold">{item.quantity}</span>
-                    <button onClick={() => updateQty(item.id, item.quantity + 1)} className="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center hover:bg-cream-200 text-ink-600">+</button>
+                    <button aria-label={"Increase quantity of "+item.name} disabled={item.quantity>=Math.min(item.stock??100,100)} onClick={() => updateQty(item.id, item.quantity + 1)} className="w-10 h-11 flex items-center justify-center hover:bg-cream-200 text-ink-600">+</button>
                   </div>
-                  <button onClick={() => removeItem(item.id)} className="text-red-500 hover:text-red-700 text-sm font-medium flex items-center gap-1">
+                  <button aria-label={"Remove "+item.name} onClick={() => removeItem(item.id)} className="text-red-500 hover:text-red-700 text-sm font-medium flex items-center gap-1">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                     <span className="hidden sm:inline">Remove</span>
                   </button>
@@ -82,7 +82,7 @@ export default function Cart() {
 
         {/* Summary */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-brand-100 p-5 sticky top-32">
+          <div className="bg-white rounded-xl border border-brand-100 p-5 lg:sticky lg:top-40">
             <h2 className="text-lg font-bold text-ink-900 mb-4">Order Summary</h2>
             <div className="space-y-2.5 text-sm border-b border-brand-100 pb-4 mb-4">
               <div className="flex justify-between"><span className="text-ink-600">Subtotal</span><span className="font-medium">Rs {total.toLocaleString()}</span></div>
@@ -95,7 +95,7 @@ export default function Cart() {
             </div>
             <button
               onClick={() => navigate(isAuth ? '/checkout' : '/login', { state: { from: '/checkout' } })}
-              className="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2"
+              className="w-full hero-primary"
             >
               {isAuth ? 'Proceed to Checkout' : 'Login to Checkout'}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>

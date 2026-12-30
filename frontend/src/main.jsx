@@ -6,23 +6,10 @@ import App from './App.jsx'
 import { StoreProvider } from './store/StoreProvider.jsx'
 import './index.css'
 
+// Remove credentials persisted by earlier storefront builds.
 try {
-  const token = localStorage.getItem('access')
-  if (token) {
-    const parts = token.split('.')
-    if (parts.length === 3) {
-      const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
-      if (payload.exp && Date.now() >= payload.exp * 1000) {
-        console.log('[startup] Clearing expired token')
-        localStorage.removeItem('access')
-        localStorage.removeItem('refresh')
-      }
-    }
-  }
-} catch (e) {
-  localStorage.removeItem('access')
-  localStorage.removeItem('refresh')
-}
+  for (const key of ['access', 'refresh', 'iz-auth']) localStorage.removeItem(key)
+} catch { /* Storage may be unavailable in private browsing. */ }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

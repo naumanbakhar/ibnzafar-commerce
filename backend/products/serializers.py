@@ -59,6 +59,25 @@ class ProductSerializer(serializers.ModelSerializer):
             'rating', 'review_count', 'sold_count', 'views_count',
         ]
 
+    def validate_image(self, value):
+        return self._validate_upload(value)
+
+    def validate_image2(self, value):
+        return self._validate_upload(value)
+
+    def validate_image3(self, value):
+        return self._validate_upload(value)
+
+    @staticmethod
+    def _validate_upload(value):
+        if value is not None:
+            if value.size > 5 * 1024 * 1024:
+                raise serializers.ValidationError("Images must be 5 MB or smaller.")
+            image = getattr(value, 'image', None)
+            if image and (image.width * image.height > 25000000 or image.format not in ('JPEG', 'PNG', 'WEBP')):
+                raise serializers.ValidationError("Use JPEG, PNG or WebP up to 25 megapixels.")
+        return value
+
     def validate(self, attrs):
         price = attrs.get("price", getattr(self.instance, "price", None))
         discount = attrs.get("discount_price", getattr(self.instance, "discount_price", None))
@@ -67,7 +86,7 @@ class ProductSerializer(serializers.ModelSerializer):
         return attrs
 
     def get_final_price(self, obj):
-        return float(obj.discount_price) if obj.discount_price else float(obj.price)
+        return float(obj.final_price)
 
     def get_discount_percent(self, obj):
         return obj.discount_percent
@@ -115,7 +134,7 @@ class BannerSerializer(serializers.ModelSerializer):
         return [f.strip() for f in obj.features.split(',') if f.strip()]
 
     def get_featured_product_detail(self, obj):
-        if not obj.featured_product:
+        if not obj.featured_product or not obj.featured_product.is_active or not obj.featured_product.category.is_active:
             return None
         p = obj.featured_product
         image_url = None
@@ -137,8 +156,8 @@ class BannerSerializer(serializers.ModelSerializer):
             'slug': p.slug,
             'image_url': image_url,
             'price': float(p.price),
-            'discount_price': float(p.discount_price) if p.discount_price else None,
-            'final_price': float(p.discount_price) if p.discount_price else float(p.price),
+            'discount_price': float(p.discount_price) if p.discount_price is not None else None,
+            'final_price': float(p.final_price),
             'discount_percent': discount_pct,
             'savings': savings,
             'stock': p.stock,

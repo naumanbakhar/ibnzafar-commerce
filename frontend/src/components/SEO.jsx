@@ -34,15 +34,15 @@ export default function SEO({
       "@type": "Offer",
       "url": `${SITE_URL}/product/${product.slug}`,
       "priceCurrency": "PKR",
-      "price": product.discount_price || product.price,
+      "price": product.discount_price ?? product.price,
       "availability": product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       "seller": { "@type": "Organization", "name": SITE_NAME },
     },
-    ...(product.rating > 0 && {
+    ...(product.rating > 0 && product.review_count > 0 && {
       "aggregateRating": {
         "@type": "AggregateRating",
         "ratingValue": product.rating,
-        "reviewCount": product.review_count || 1,
+        "reviewCount": product.review_count,
       }
     }),
   } : null
