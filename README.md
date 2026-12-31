@@ -162,3 +162,17 @@ frontend/
 ```
 
 The shopping assistant uses a locally installed Ollama model for general AI and contextual routing, with deterministic Django-backed commerce tools and offline fallback. See [AI-ASSISTANT.md](AI-ASSISTANT.md) for the required free-model setup, admin controls and test limitations. The original reviews app is retained as a placeholder; no verified customer reviews were fabricated. No claims of search ranking, customer count, production readiness or payment certification are made.
+
+## Search visibility and production SEO
+
+The Django storefront now emits route-specific titles, descriptions, canonical URLs, robots directives, Open Graph/Twitter metadata and public catalog structured data in the initial HTML. The sitemap includes active products in active categories, nonempty categories, and public storefront/support routes; it excludes login, checkout, and other private pages. Missing product/category/unknown URLs return HTTP 404. Search and filter URLs, empty categories, and private routes receive a noindex directive. Product data comes from the database; no synthetic ratings are added.
+
+Before public launch:
+
+1. Deploy the **Django application** on an HTTPS-capable host with a real inventory database, media storage and a single preferred domain. GitHub Pages alone cannot execute Django or the catalog API. Configure the exact production hostname in ALLOWED_HOSTS and redirect alternate hostnames at your reverse proxy; set TRUST_HTTPS_PROXY only behind a correctly configured trusted proxy.
+2. Set `SEO_INDEXING_ENABLED=True` on the genuine production storefront; use False on demo/staging sites. Populate actual product/category meta_title and meta_description in Django Admin, write unique useful product descriptions and provide original product images. Never publish demo stock as real inventory.
+3. Rebuild the updated React source using `cd frontend && npm ci && npm run build` and run `python manage.py collectstatic --noinput` from backend before redeploying. This aligns SPA navigation metadata with the server-generated head.
+4. Run `python manage.py test products.test_seo` from backend (after installing requirements). Inspect initial HTML and HTTP status for the homepage, product/category URLs, cart and nonexistent pages; validate `/sitemap.xml` and `/robots.txt` on your actual domain.
+5. Verify the public domain in [Google Search Console](https://search.google.com/search-console/), submit the sitemap and inspect URLs. Use [Rich Results Test](https://search.google.com/test/rich-results) and [PageSpeed Insights](https://pagespeed.web.dev/) to validate real production pages. For eligible real merchandise, configure [Google Merchant Center](https://merchants.google.com/).
+
+SEO targets relevant searches such as Ibn E Zafar, online shopping in Pakistan, and the actual catalog's category/product terms. Avoid keyword stuffing, fabricated testimonials, paid link schemes, and unsupported delivery promises. Ranking and indexing depend on the deployed site, content quality, competition and search engines; no number-one ranking is guaranteed.
