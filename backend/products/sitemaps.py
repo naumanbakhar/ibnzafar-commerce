@@ -1,6 +1,6 @@
 from django.contrib.sitemaps import Sitemap
-from django.urls import reverse
 from .models import Product, Category
+from .seo_views import PUBLIC_PAGES, indexing_enabled
 
 
 class ProductSitemap(Sitemap):
@@ -8,13 +8,13 @@ class ProductSitemap(Sitemap):
     priority = 0.9
 
     def items(self):
-        return Product.objects.filter(is_active=True).order_by('-updated_at')
+        return Product.objects.filter(is_active=True, category__is_active=True).order_by('-updated_at') if indexing_enabled() else Product.objects.none()
 
     def lastmod(self, obj):
         return obj.updated_at
 
     def location(self, obj):
-        return f'/product/{obj.slug}/'
+        return f'/product/{obj.slug}'
 
 
 class CategorySitemap(Sitemap):
@@ -22,10 +22,10 @@ class CategorySitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Category.objects.filter(is_active=True).order_by('display_order', 'name')
+        return Category.objects.filter(is_active=True, products__is_active=True).distinct().order_by('display_order', 'name') if indexing_enabled() else Category.objects.none()
 
     def location(self, obj):
-        return f'/category/{obj.slug}/'
+        return f'/category/{obj.slug}'
 
 
 class StaticPagesSitemap(Sitemap):
@@ -33,10 +33,7 @@ class StaticPagesSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return [
-            '/', '/products', '/categories',
-            '/login', '/register',
-        ]
+        return list(PUBLIC_PAGES) if indexing_enabled() else []
 
     def location(self, item):
         return item
