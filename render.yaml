@@ -1,0 +1,30 @@
+# Review the plan in your own Render account BEFORE applying.
+# No paid resources are declared. Supply an existing persistent PostgreSQL instance.
+services:
+  - type: web
+    name: ibnzafar-commerce-preview
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/auth/health/
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: PGSSLMODE
+        value: require
+      - key: DEBUG
+        value: "False"
+      - key: TRUST_HTTPS_PROXY
+        value: "True"
+      - key: SEO_INDEXING_ENABLED
+        value: "False"
