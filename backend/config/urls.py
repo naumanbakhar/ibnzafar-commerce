@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from products.sitemaps import ProductSitemap, CategorySitemap, StaticPagesSitemap
-from products.seo_views import robots_txt
+from products.seo_views import robots_txt, storefront_metadata, seo_html
 
 sitemaps = {
     'products': ProductSitemap,
@@ -35,7 +35,10 @@ def storefront(request):
     index = settings.BASE_DIR / 'static' / 'spa' / 'index.html'
     if not index.exists():
         return HttpResponse('Storefront build not found. Run npm install && npm run build in frontend.', status=503)
-    response = HttpResponse(index.read_text(encoding='utf-8'), content_type='text/html')
+    metadata = storefront_metadata(request)
+    response = HttpResponse(seo_html(index.read_text(encoding='utf-8'), metadata),
+                            content_type='text/html', status=metadata['status'])
+    response['X-Robots-Tag'] = metadata['robots']
     response['Cache-Control'] = 'no-cache'
     response['Content-Security-Policy'] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
