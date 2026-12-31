@@ -1,6 +1,7 @@
 import {useEffect} from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import AIChatbot from './components/AIChatbot'
+import SEO from './components/SEO'
 import Navbar from './components/Navbar'
 import Loader from './components/Loader'
 import Footer from './components/Footer'
@@ -45,9 +46,12 @@ function RequireSeller({ children }) {
 
 export default function App() {
   const settings=useStoreSettings()
+  const {pathname}=useLocation()
+  const needsPageSEO= !/^\/(product|category)\/[^/]+\/?$/.test(pathname)
   useEffect(()=>{useAuth.getState().refreshProfile()},[])
   return (
     <div className="min-h-screen flex flex-col bg-cream-100 w-full">
+      {needsPageSEO && <SEO />}
       <Routes>
         {/* PUBLIC PAGES — Navbar + Footer */}
         <Route path="/*" element={
