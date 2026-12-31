@@ -3,6 +3,7 @@ import json
 import re
 from urllib.parse import urljoin, urlencode, urlsplit
 from django.conf import settings
+from decouple import config
 from django.http import HttpResponse
 from django.utils.html import escape, strip_tags
 from django.views.decorators.http import require_safe
@@ -37,7 +38,7 @@ def image_url(request, field):
 
 
 def indexing_enabled():
-    return getattr(settings, 'SEO_INDEXING_ENABLED', not settings.DEBUG)
+    return getattr(settings, 'SEO_INDEXING_ENABLED', config('SEO_INDEXING_ENABLED', default=not settings.DEBUG, cast=bool))
 
 
 @require_safe
