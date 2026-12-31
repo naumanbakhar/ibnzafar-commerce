@@ -151,6 +151,11 @@ def seo_html(index, metadata):
             tag('property', 'og:type', 'product' if any(s.get('@type') == 'Product' for s in metadata['schemas']) else 'website'),
             tag('property', 'og:locale', 'en_PK'), tag('name', 'twitter:card', 'summary_large_image' if metadata['image'] else 'summary'),
             tag('name', 'twitter:title', title), tag('name', 'twitter:description', description)]
+    # Search Console's ownership token is public metadata, supplied by the site owner.
+    # Do not mark it data-rh: client-side Helmet must not remove ownership verification.
+    verification = config('GOOGLE_SITE_VERIFICATION', default='').strip()
+    if re.fullmatch(r'[A-Za-z0-9_\-]{1,200}', verification):
+        tags.append(f'<meta name="google-site-verification" content="{escape(verification)}">')
     if metadata['canonical']:
         tags += [f'<link rel="canonical" href="{escape(metadata["canonical"])}" data-rh="true">',
                  tag('property', 'og:url', metadata['canonical'])]
