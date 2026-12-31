@@ -59,6 +59,7 @@ export default function CategoryPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
+        <SEO title="Category not available" noindex />
         <h2 className="text-xl font-serif font-bold text-ink-900 mb-2">{error}</h2>
         <p className="text-ink-500 text-sm mb-6">The category you're looking for doesn't exist.</p>
 
@@ -84,8 +85,9 @@ export default function CategoryPage() {
   return (
     <>
     <SEO
-      title={category ? `${category.name} — Shop Online at Ibn E Zafar` : 'Category'}
-      description={category ? `Browse ${category.name} products at Ibn E Zafar. ${category.product_count} products available. Cash on delivery in Pakistan.` : ''}
+      title={category ? (category.meta_title || `Shop ${category.name} Online`) : 'Category'}
+      description={category ? (category.meta_description || category.description || `Explore ${category.name} products at Ibn E Zafar in Pakistan.`) : ''}
+      noindex={(!category || (!loading && products.length===0))}
       image={category?.image_url}
       breadcrumbs={category ? [
         { name: 'Home', url: '/' },
