@@ -1,0 +1,15 @@
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+**/*.sqlite3
+**/*.sqlite3-*
+**/node_modules
+**/__pycache__
+**/.venv
+**/venv
+backend/media
+backend/staticfiles
+backend/static/spa
+docs
