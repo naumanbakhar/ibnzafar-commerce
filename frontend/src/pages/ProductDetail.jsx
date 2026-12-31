@@ -29,6 +29,7 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <SEO title="Product not found" noindex />
         <h2 className="text-xl font-bold text-ink-900 mb-2">Product not found</h2>
         <Link to="/products" className="text-brand-600 font-medium">Back to products</Link>
       </div>
@@ -57,8 +58,8 @@ export default function ProductDetail() {
   return (
     <>
       <SEO
-        title={product.name}
-        description={product.short_description || product.description || `Buy ${product.name} online at Ibn E Zafar.`}
+        title={product.meta_title || product.name}
+        description={product.meta_description || product.short_description || product.description || `Buy ${product.name} online at Ibn E Zafar.`}
         image={imageUrl}
         type="product"
         product={product}
@@ -90,7 +91,7 @@ export default function ProductDetail() {
                 src={imageUrl}
                 alt={product.name}
                 className="w-full h-full object-cover"
-                loading="lazy"
+                fetchPriority="high"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-300">
