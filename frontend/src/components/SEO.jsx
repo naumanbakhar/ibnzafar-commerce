@@ -29,7 +29,9 @@ export default function SEO({ title, description, image, type='website', product
   const params = new URLSearchParams(search)
   const page = params.get('page') || '1'
   const cleanPagination = /^\d{1,6}$/.test(page) && Number(page) >= 1 && [...params.keys()].every(k => k==='page' || tracking.has(k))
-  const indexable = !noindex && (Boolean(pages[path]) || Boolean(product) || (path.startsWith('/category/') && Boolean(breadcrumbs))) &&
+  // The server sets this independent of the current route. Missing marker fails closed.
+  const indexingEnabled = document.querySelector('meta[name="ibnzafar-indexing-mode"]')?.content === 'enabled'
+  const indexable = indexingEnabled && !noindex && (Boolean(pages[path]) || Boolean(product) || (path.startsWith('/category/') && Boolean(breadcrumbs))) &&
     (path !== '/products' || cleanPagination)
   const canonical = safeUrl(path + (path==='/products' && cleanPagination && Number(page)>1 ? '?page='+Number(page) : ''))
   const fullTitle = plain(title || pages[path]?.[0] || 'Store',100) + (path==='/products' && cleanPagination && Number(page)>1 ? ' – Page '+Number(page) : '') + ' | ' + name
