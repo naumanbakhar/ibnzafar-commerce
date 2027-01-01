@@ -9,11 +9,14 @@ sitemaps = {
     'static': StaticPagesSitemap,
 }
 from django.urls import path, include
+from django.views.generic import RedirectView
 from django.conf import settings
 from django.conf.urls.static import static
 
 from . import admin_dashboard
 urlpatterns = [
+    # Handle the slashless admin URL before the storefront SPA catch-all.
+    path('admin', RedirectView.as_view(url='/admin/', permanent=False, query_string=True)),
     path('admin/', admin.site.urls),
     path('api/auth/', include('accounts.urls')),
     path('api/', include('products.urls')),
