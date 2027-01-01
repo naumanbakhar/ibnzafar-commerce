@@ -154,6 +154,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
+    # Railway's internal HTTP health probe must return a 2xx, not an HTTPS redirect.
+    # Keep HTTPS redirection enabled for every other route.
+    SECURE_REDIRECT_EXEMPT = [r'^api/auth/health/$']
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     # Enable only when the trusted proxy strips incoming X-Forwarded-Proto.
