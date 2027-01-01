@@ -38,7 +38,7 @@ def image_url(request, field):
 
 
 def indexing_enabled():
-    return getattr(settings, 'SEO_INDEXING_ENABLED', config('SEO_INDEXING_ENABLED', default=not settings.DEBUG, cast=bool))
+    return getattr(settings, 'SEO_INDEXING_ENABLED', config('SEO_INDEXING_ENABLED', default=False, cast=bool))
 
 
 @require_safe
@@ -151,6 +151,9 @@ def seo_html(index, metadata):
             tag('property', 'og:type', 'product' if any(s.get('@type') == 'Product' for s in metadata['schemas']) else 'website'),
             tag('property', 'og:locale', 'en_PK'), tag('name', 'twitter:card', 'summary_large_image' if metadata['image'] else 'summary'),
             tag('name', 'twitter:title', title), tag('name', 'twitter:description', description)]
+    # Preserve the server's global indexing policy across React client-side navigation.
+    mode = 'enabled' if indexing_enabled() else 'disabled'
+    tags.append(f'<meta name="ibnzafar-indexing-mode" content="{mode}">')
     # Search Console's ownership token is public metadata, supplied by the site owner.
     # Do not mark it data-rh: client-side Helmet must not remove ownership verification.
     verification = config('GOOGLE_SITE_VERIFICATION', default='').strip()
